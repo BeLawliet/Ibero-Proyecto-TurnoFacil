@@ -67,21 +67,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const nuevaCita = obtenerDatosFormulario();
 
-    const errorFechaHora = validarFechaHoraCita(
-      nuevaCita.fecha,
-      nuevaCita.hora,
-    );
+    const errorHorario = validarHorarioCita(nuevaCita);
 
-    if (errorFechaHora) {
-      mostrarMensaje(errorFechaHora, "danger");
-      return;
-    }
-
-    if (horarioEstaOcupado(nuevaCita)) {
-      mostrarMensaje(
-        "Ya existe una cita registrada para esa fecha y hora.",
-        "warning",
-      );
+    if (errorHorario) {
+      mostrarMensaje(errorHorario.mensaje, errorHorario.tipo);
       return;
     }
 
@@ -190,21 +179,13 @@ document.addEventListener("DOMContentLoaded", () => {
       hora: horaReprogramacion.value,
       horaTexto: obtenerTextoHora(horaReprogramacion.value),
     };
-    const errorFechaHora = validarFechaHoraCita(
-      citaActualizada.fecha,
-      citaActualizada.hora,
+    const errorHorario = validarHorarioCita(
+      citaActualizada,
+      citaIdEnEdicion,
     );
 
-    if (errorFechaHora) {
-      mostrarMensajeCitas(errorFechaHora);
-      return;
-    }
-
-    if (horarioEstaOcupado(citaActualizada, citaIdEnEdicion)) {
-      mostrarMensajeCitas(
-        "Ya existe una cita registrada para esa fecha y hora.",
-        "warning",
-      );
+    if (errorHorario) {
+      mostrarMensajeCitas(errorHorario.mensaje, errorHorario.tipo);
       return;
     }
 
@@ -262,6 +243,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (obtenerMomentoReserva({ fecha, hora }) <= new Date()) {
       return "La fecha y hora de la cita deben ser posteriores al momento actual.";
+    }
+
+    return null;
+  }
+
+  // Valida fecha, hora y disponibilidad para crear o reprogramar una cita
+  function validarHorarioCita(cita, citaIdExcluida = null) {
+    const errorFechaHora = validarFechaHoraCita(cita.fecha, cita.hora);
+
+    if (errorFechaHora) {
+      return { mensaje: errorFechaHora, tipo: "danger" };
+    }
+
+    if (horarioEstaOcupado(cita, citaIdExcluida)) {
+      return {
+        mensaje: "Ya existe una cita registrada para esa fecha y hora.",
+        tipo: "warning",
+      };
     }
 
     return null;
